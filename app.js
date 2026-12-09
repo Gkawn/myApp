@@ -14,8 +14,10 @@ $(document).ready(function () {
 
   let weatherUrl = "https://api.open-meteo.com/v1/forecast";
   let airUrl = "https://air-quality-api.open-meteo.com/v1/air-quality";
+  let days = ["일", "월", "화", "수", "목", "금", "토"];
   
   let currentCity = null;
+  let swiper = null;
 
   function weatherInfo(code) {
     if (code === 0) {
@@ -92,7 +94,9 @@ $(document).ready(function () {
           latitude: currentCity.lat,
           longitude: currentCity.lon,
           current: "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m",
+          daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
           timezone: "Asia/Seoul",
+          forecast_days: 7,
         },
       });
       weather = response.data;
@@ -117,7 +121,7 @@ $(document).ready(function () {
       console.error("대기질 통신 실패 이유:", error.message);
     }
 
-        showWeather(weather, air);
+    showWeather(weather, air);
     if (air === null) {
       showStatus("대기질 정보를 불러오지 못했습니다.", true);
     } else {
@@ -126,6 +130,8 @@ $(document).ready(function () {
   }
 
   function showWeather(weather, air) {
+    $("#dashboard").show();
+
     let cur = weather.current;
     let info = weatherInfo(cur.weather_code);
 
@@ -140,8 +146,7 @@ $(document).ready(function () {
     $("#current-wind").text(cur.wind_speed_10m + " km/h");
 
     showAir(air);
-
-    $("#dashboard").show();
+    showForecast(weather.daily);
   }
 
   function showAir(air) {
@@ -168,6 +173,54 @@ $(document).ready(function () {
 
     $("#pm10-grade").text(grade10.text).removeClass().addClass("badge " + grade10.cls);
     $("#pm25-grade").text(grade25.text).removeClass().addClass("badge " + grade25.cls);
+  }
+
+  function showForecast(daily) {
+    let html = "";
+
+    for (let i = 0; i < daily.time.length; i++) {
+      let d = new Date(daily.time[i] + "T00:00:00");
+      let info = weatherInfo(daily.weather_code[i]);
+
+      let dayName = days[d.getDay()];
+      if (i === 0) {
+        dayName = "오늘";
+      }
+
+      let rainText = "-";
+      if (daily.precipitation_probability_max[i] !== null) {
+        rainText = daily.precipitation_probability_max[i] + "%";
+      }
+
+      html += '<div class="swiper-slide forecast-item">';
+      html += '<p class="day">' + dayName + "</p>";
+      html += '<p class="date">' + (d.getMonth() + 1) + "/" + d.getDate() + "</p>";
+      html += '<p class="icon">' + info.icon + "</p>";
+      html += '<p class="temps"><span class="max">' + Math.round(daily.temperature_2m_max[i]) + "°</span> / ";
+      html += '<span class="min">' + Math.round(daily.temperature_2m_min[i]) + "°</span></p>";
+      html += '<p class="rain">💧 ' + rainText + "</p>";
+      html += "</div>";
+    }
+
+    $("#forecast-list").html(html);
+
+    if (swiper === null) {
+      swiper = new Swiper(".forecastSwiper", {
+        navigation: {
+          nextEl: ".swiper-button-next",
+          prevEl: ".swiper-button-prev",
+        },
+        
+        breakpoints: {
+          0: { slidesPerView: 3, spaceBetween: 8 },
+          480: { slidesPerView: 4, spaceBetween: 8 },
+          720: { slidesPerView: 7, spaceBetween: 8 },
+        },
+      });
+    } else {
+      swiper.update();
+      swiper.slideTo(0, 0);
+    }
   }
 
   function showStatus(message, isError) {

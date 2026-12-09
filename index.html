@@ -4,8 +4,9 @@
     </head>
 <body class="theme-default">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="app.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="app.js"></script>
   <header class="header">
     <h1>날씨 대시보드</h1>
     <p class="sub">한국 주요 도시의 날씨와 미세먼지 확인 가능</p>
@@ -50,6 +51,15 @@
           </div>
           <p class="note">※ Open-Meteo의 모델 예측값이라 환경부 실측값과 다를 수 있습니다.</p>
         </article>
+      </section>
+
+      <section class="card">
+        <h2>7일 예보</h2>
+        <div class="swiper forecastSwiper">
+          <div class="swiper-wrapper" id="forecast-list"></div>
+          <div class="swiper-button-prev"></div>
+          <div class="swiper-button-next"></div>
+        </div>
       </section>
     </div>
   </main>
