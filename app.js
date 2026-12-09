@@ -15,10 +15,13 @@ $(document).ready(function () {
   let weatherUrl = "https://api.open-meteo.com/v1/forecast";
   let airUrl = "https://air-quality-api.open-meteo.com/v1/air-quality";
   let days = ["일", "월", "화", "수", "목", "금", "토"];
+  let refreshTime = 10 * 60 * 1000; //1000ms = 1초
   
   let currentCity = null;
   let swiper = null;
   let chart = null;
+  let refreshTimer = null;
+  let requestCount = 0;
 
   function weatherInfo(code) {
     if (code === 0) {
@@ -120,10 +123,19 @@ $(document).ready(function () {
 
     currentCity = cities[index];
     showStatus(currentCity.name + " 날씨를 불러오는 중입니다...", false);
-    loadWeather();
+
+    if ($("#dashboard").is(":visible")) {
+      $("#dashboard").stop(true).fadeTo(150, 0.3);
+    }
+
+    loadWeather(true);
   });
 
-  async function loadWeather() {
+  async function loadWeather(isCityChange) {
+    clearTimeout(refreshTimer);
+    requestCount++;
+    let myCount = requestCount;
+
     let weather = null;
     let air = null;
 
@@ -140,11 +152,14 @@ $(document).ready(function () {
       });
       weather = response.data;
     } catch (error) {
+      if (myCount !== requestCount) return;
       console.error("통신 실패 이유:", error.message);
-      showStatus("날씨 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.", true);
-      $("#dashboard").hide();
+      showWeatherError(isCityChange);
+      startRefreshTimer();
       return;
     }
+
+    if (myCount !== requestCount) return;
 
     try { //미세먼지 데이터 요청
       const response = await axios.get(airUrl, {
@@ -160,22 +175,43 @@ $(document).ready(function () {
       console.error("대기질 통신 실패 이유:", error.message);
     }
 
-    showWeather(weather, air);
+    if (myCount !== requestCount) return;
+
+    showWeather(weather, air, isCityChange);
     if (air === null) {
       showStatus("대기질 정보를 불러오지 못했습니다.", true);
     } else {
       showStatus("", false);
     }
+    startRefreshTimer();
   }
 
-  function showWeather(weather, air) {
-    $("#dashboard").show();
+  function showWeatherError(isCityChange) {
+    if (!isCityChange && $("#dashboard").is(":visible")) {
+      showStatus("자동 갱신에 실패했습니다. 이전 데이터를 보여 주고 있습니다.", true);
+    } else {
+      showStatus("날씨 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.", true);
+      $("#dashboard").stop(true).fadeOut(200); 
+    }
+  }
 
+  function startRefreshTimer() {
+    refreshTimer = setTimeout(function () {
+      loadWeather(false);
+    }, refreshTime);
+  }
+
+function showWeather(weather, air, isCityChange) {
     let cur = weather.current;
     let info = weatherInfo(cur.weather_code);
 
+    
+    if (!$("#dashboard").is(":visible")) {
+      $("#dashboard").css({ display: "flex", opacity: 0 });
+    }
+ 
     $("body").removeClass().addClass(info.theme);
-
+    
     $("#current-city").text("· " + currentCity.name);
     $("#current-icon").text(info.icon);
     $("#current-temp").text(Math.round(cur.temperature_2m) + "°C");
@@ -185,8 +221,12 @@ $(document).ready(function () {
     $("#current-wind").text(cur.wind_speed_10m + " km/h");
 
     showAir(air);
-    showForecast(weather.daily);
+    showForecast(weather.daily, isCityChange);
     showChart(weather.daily);
+
+    $("#last-updated").text("마지막 갱신 " + nowTime() + " (10분마다 자동 갱신)");
+
+    $("#dashboard").stop(true).fadeTo(400, 1);
   }
 
   function showAir(air) {
@@ -215,7 +255,7 @@ $(document).ready(function () {
     $("#pm25-grade").text(grade25.text).removeClass().addClass("badge " + grade25.cls);
   }
 
-  function showForecast(daily) {
+  function showForecast(daily, isCityChange) {
     let html = "";
 
     for (let i = 0; i < daily.time.length; i++) {
@@ -259,7 +299,9 @@ $(document).ready(function () {
       });
     } else {
       swiper.update();
-      swiper.slideTo(0, 0);
+      if (isCityChange) {
+        swiper.slideTo(0, 0);
+      }
     }
   }
 
@@ -278,6 +320,14 @@ $(document).ready(function () {
 
   function showStatus(message, isError) {
     $("#status").toggleClass("error", isError).text(message);
+  }
+
+  function nowTime() {
+    let now = new Date();
+    let hours = String(now.getHours()).padStart(2, "0");
+    let minutes = String(now.getMinutes()).padStart(2, "0");
+    let seconds = String(now.getSeconds()).padStart(2, "0");
+    return hours + ":" + minutes + ":" + seconds;
   }
 
   $(".city-btn").first().trigger("click");
