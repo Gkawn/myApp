@@ -2,11 +2,23 @@
     <head>
         <title>날씨 대시보드</title>        
     </head>
-    <body>
-        <header>
-        <h1>날씨 대시보드</h1>
-        </header>
+<body class="theme-default">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="app.js"></script>
+  <header class="header">
+    <h1>날씨 대시보드</h1>
+    <p class="sub">한국 주요 도시의 날씨와 미세먼지 확인 가능</p>
+  </header>
 
-        
-    </body>
+  <main class="container">
+    <nav id="city-list" class="city-list" aria-label="도시 선택"></nav>
+
+    <p id="status" class="status" role="status"></p>
+
+  </main>
+
+  <footer class="footer">
+    <p>프론트엔드웹개발 자유과제</p>
+  </footer>
+</body>
 </html>
