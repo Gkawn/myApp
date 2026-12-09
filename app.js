@@ -18,6 +18,7 @@ $(document).ready(function () {
   
   let currentCity = null;
   let swiper = null;
+  let chart = null;
 
   function weatherInfo(code) {
     if (code === 0) {
@@ -65,6 +66,44 @@ $(document).ready(function () {
       return { text: "나쁨", cls: "grade-bad" };
     } else {
       return { text: "매우 나쁨", cls: "grade-worse" };
+    }
+  }
+
+    let chart_config = {
+    type: "line",
+    data: {
+      labels: [],
+      datasets: [
+        {
+          label: "최고기온 (°C)",
+          data: [],
+          borderColor: "#dc2626",
+          tension: 0.35,
+        },
+        {
+          label: "최저기온 (°C)",
+          data: [],
+          borderColor: "#2563eb",
+          tension: 0.35,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+    },
+  };
+
+  function updateChartData(labels, maxList, minList) {
+    chart_config.data.labels = labels;
+    chart_config.data.datasets[0].data = maxList;
+    chart_config.data.datasets[1].data = minList;
+
+    if (chart === null) {
+      const ctx = document.getElementById("temp-chart");
+      chart = new Chart(ctx, chart_config);
+    } else {
+      chart.update();
     }
   }
   
@@ -147,6 +186,7 @@ $(document).ready(function () {
 
     showAir(air);
     showForecast(weather.daily);
+    showChart(weather.daily);
   }
 
   function showAir(air) {
@@ -221,6 +261,19 @@ $(document).ready(function () {
       swiper.update();
       swiper.slideTo(0, 0);
     }
+  }
+
+    function showChart(daily) {
+    let labels = [];
+    for (let i = 0; i < daily.time.length; i++) {
+      let d = new Date(daily.time[i] + "T00:00:00");
+      if (i === 0) {
+        labels.push("오늘");
+      } else {
+        labels.push(d.getMonth() + 1 + "/" + d.getDate() + "(" + days[d.getDay()] + ")");
+      }
+    }
+    updateChartData(labels, daily.temperature_2m_max, daily.temperature_2m_min);
   }
 
   function showStatus(message, isError) {

@@ -6,6 +6,7 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="app.js"></script>
   <header class="header">
     <h1>날씨 대시보드</h1>
@@ -60,6 +61,11 @@
           <div class="swiper-button-prev"></div>
           <div class="swiper-button-next"></div>
         </div>
+      </section>
+
+      <section class="card">
+        <h2>7일 기온 변화</h2>
+        <div class="chart-box"><canvas id="temp-chart"></canvas></div>
       </section>
     </div>
   </main>
