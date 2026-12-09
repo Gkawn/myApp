@@ -5,6 +5,7 @@
 <body class="theme-default">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
   <header class="header">
     <h1>날씨 대시보드</h1>
     <p class="sub">한국 주요 도시의 날씨와 미세먼지 확인 가능</p>
@@ -14,6 +15,25 @@
     <nav id="city-list" class="city-list" aria-label="도시 선택"></nav>
 
     <p id="status" class="status" role="status"></p>
+
+    <div id="dashboard" class="dashboard" style="display: none;">
+      <!-- 현재 날씨 -->
+      <article class="card" id="current-card">
+        <h2>현재 날씨 <span id="current-city"></span></h2>
+        <div class="current-main">
+          <span id="current-icon" class="big-icon"></span>
+          <div>
+            <p id="current-temp" class="big-temp"></p>
+            <p id="current-desc" class="desc"></p>
+          </div>
+        </div>
+        <ul class="detail-list">
+          <li>체감온도 <strong id="current-feels"></strong></li>
+          <li>습도 <strong id="current-humidity"></strong></li>
+          <li>풍속 <strong id="current-wind"></strong></li>
+        </ul>
+      </article>
+    </div>
 
   </main>
 
