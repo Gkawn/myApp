@@ -1,0 +1,114 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #eef3f8;
+  --card: #ffffff;
+  --text: #1f2d3d;
+  --muted: #6b7a8c;
+  --accent: #3b82f6;
+  --border: #e2e8f0;
+}
+
+body {
+  font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+  transition: background 0.5s;
+}
+
+/* 날씨에 따라 바뀌는 배경색 */
+body.theme-default { background: #eef3f8; }
+body.theme-clear   { background: #fff4d6; }
+body.theme-cloudy  { background: #e6ebf1; }
+body.theme-rain    { background: #dbe7f3; }
+body.theme-snow    { background: #f0f6fb; }
+body.theme-storm   { background: #d5d9e3; }
+
+.header { text-align: center; padding: 36px 16px 12px; }
+.header h1 { font-size: 1.9rem; }
+.header .sub { color: var(--muted); margin-top: 6px; }
+
+.container { max-width: 900px; margin: 0 auto; padding: 16px; }
+
+/* 도시 버튼 */
+.city-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; }
+.city-btn {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.city-btn:hover { border-color: var(--accent); color: var(--accent); }
+.city-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+/* 상태 안내 */
+.status { text-align: center; color: var(--muted); min-height: 1.4em; margin-bottom: 12px; }
+.status.error { color: #dc2626; }
+
+/* 마지막 갱신 시각 */
+.updated { text-align: right; color: var(--muted); font-size: 0.8rem; }
+
+/* 카드 */
+.dashboard { display: flex; flex-direction: column; gap: 16px; }
+.top-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(30, 50, 80, 0.07);
+}
+.card h2 { font-size: 1.05rem; margin-bottom: 14px; }
+.card h2 span { color: var(--accent); }
+
+/* 현재 날씨 */
+.current-main { display: flex; align-items: center; gap: 16px; }
+.big-icon { font-size: 3.6rem; line-height: 1; }
+.big-temp { font-size: 2.6rem; font-weight: 700; }
+.desc { color: var(--muted); }
+.detail-list { list-style: none; display: flex; gap: 18px; flex-wrap: wrap; margin-top: 16px; color: var(--muted); font-size: 0.92rem; }
+.detail-list strong { color: var(--text); margin-left: 4px; }
+
+/* 대기질 */
+.air-row { display: flex; gap: 12px; }
+.air-item { flex: 1; text-align: center; background: #f6f9fc; border-radius: 12px; padding: 14px 8px; }
+.air-label { color: var(--muted); font-size: 0.85rem; }
+.air-value { font-size: 1.7rem; font-weight: 700; margin: 4px 0 8px; }
+.badge { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; color: #fff; }
+.grade-good { background: #3b82f6; }
+.grade-normal { background: #22a06b; }
+.grade-bad { background: #f59e0b; }
+.grade-worse { background: #dc2626; }
+.grade-none { background: #94a3b8; }
+.note { margin-top: 12px; font-size: 0.78rem; color: var(--muted); }
+
+/* 7일 예보 */
+.forecastSwiper {
+  --swiper-theme-color: var(--accent);
+  --swiper-navigation-size: 18px;
+  padding: 0 28px;
+}
+.forecastSwiper .swiper-button-prev { left: 2px; }
+.forecastSwiper .swiper-button-next { right: 2px; }
+.forecast-item { text-align: center; padding: 12px 4px; border-radius: 12px; background: #f6f9fc; height: auto; }
+.forecast-item .day { font-weight: 600; font-size: 0.9rem; }
+.forecast-item .date { color: var(--muted); font-size: 0.75rem; }
+.forecast-item .icon { font-size: 1.8rem; margin: 6px 0; }
+.forecast-item .temps { font-size: 0.85rem; }
+.forecast-item .max { color: #dc2626; font-weight: 600; }
+.forecast-item .min { color: #2563eb; }
+.forecast-item .rain { color: var(--muted); font-size: 0.75rem; margin-top: 4px; }
+
+.chart-box { position: relative; height: 280px; }
+
+.footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 28px 16px; }
+.footer a { color: var(--accent); }
+
+@media (max-width: 720px) {
+  .top-row { grid-template-columns: 1fr; }
+  .header h1 { font-size: 1.5rem; }
+}
