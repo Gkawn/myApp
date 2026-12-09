@@ -17,24 +17,41 @@
     <p id="status" class="status" role="status"></p>
 
     <div id="dashboard" class="dashboard" style="display: none;">
-      <!-- 현재 날씨 -->
-      <article class="card" id="current-card">
-        <h2>현재 날씨 <span id="current-city"></span></h2>
-        <div class="current-main">
-          <span id="current-icon" class="big-icon"></span>
-          <div>
-            <p id="current-temp" class="big-temp"></p>
-            <p id="current-desc" class="desc"></p>
+            <section class="top-row">
+        <article class="card" id="current-card">
+          <h2>현재 날씨 <span id="current-city"></span></h2>
+          <div class="current-main">
+            <span id="current-icon" class="big-icon"></span>
+            <div>
+              <p id="current-temp" class="big-temp"></p>
+              <p id="current-desc" class="desc"></p>
+            </div>
           </div>
-        </div>
-        <ul class="detail-list">
-          <li>체감온도 <strong id="current-feels"></strong></li>
-          <li>습도 <strong id="current-humidity"></strong></li>
-          <li>풍속 <strong id="current-wind"></strong></li>
-        </ul>
-      </article>
-    </div>
+          <ul class="detail-list">
+            <li>체감온도 <strong id="current-feels"></strong></li>
+            <li>습도 <strong id="current-humidity"></strong></li>
+            <li>풍속 <strong id="current-wind"></strong></li>
+          </ul>
+        </article>
 
+        <article class="card" id="air-card">
+          <h2>대기질 (미세먼지)</h2>
+          <div class="air-row">
+            <div class="air-item">
+              <p class="air-label">PM10</p>
+              <p id="pm10-value" class="air-value"></p>
+              <span id="pm10-grade" class="badge"></span>
+            </div>
+            <div class="air-item">
+              <p class="air-label">PM2.5</p>
+              <p id="pm25-value" class="air-value"></p>
+              <span id="pm25-grade" class="badge"></span>
+            </div>
+          </div>
+          <p class="note">※ Open-Meteo의 모델 예측값이라 환경부 실측값과 다를 수 있습니다.</p>
+        </article>
+      </section>
+    </div>
   </main>
 
   <footer class="footer">

@@ -13,6 +13,7 @@ $(document).ready(function () {
   ];
 
   let weatherUrl = "https://api.open-meteo.com/v1/forecast";
+  let airUrl = "https://air-quality-api.open-meteo.com/v1/air-quality";
   
   let currentCity = null;
 
@@ -39,6 +40,31 @@ $(document).ready(function () {
       return { icon: "⛈️", text: "뇌우", theme: "theme-storm" };
     }
   }
+
+  function pmGrade(value, type) {
+    if (value === null || value === undefined) {
+      return { text: "정보 없음", cls: "grade-none" };
+    }
+
+    let good = 15;
+    let normal = 35;
+    let bad = 75;
+    if (type === "pm10") {
+      good = 30;
+      normal = 80;
+      bad = 150;
+    }
+
+    if (value <= good) {
+      return { text: "좋음", cls: "grade-good" };
+    } else if (value <= normal) {
+      return { text: "보통", cls: "grade-normal" };
+    } else if (value <= bad) {
+      return { text: "나쁨", cls: "grade-bad" };
+    } else {
+      return { text: "매우 나쁨", cls: "grade-worse" };
+    }
+  }
   
   for (let i = 0; i < cities.length; i++) {
     $("#city-list").append('<button type="button" class="city-btn" data-index="' + i + '">' + cities[i].name + "</button>");
@@ -57,7 +83,10 @@ $(document).ready(function () {
   });
 
   async function loadWeather() {
-    try {
+    let weather = null;
+    let air = null;
+
+    try { //날씨 데이터 요청
       const response = await axios.get(weatherUrl, {
         params: {
           latitude: currentCity.lat,
@@ -66,16 +95,37 @@ $(document).ready(function () {
           timezone: "Asia/Seoul",
         },
       });
-      showWeather(response.data);
-      showStatus("", false);
+      weather = response.data;
     } catch (error) {
       console.error("통신 실패 이유:", error.message);
       showStatus("날씨 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.", true);
       $("#dashboard").hide();
+      return;
+    }
+
+    try { //미세먼지 데이터 요청
+      const response = await axios.get(airUrl, {
+        params: {
+          latitude: currentCity.lat,
+          longitude: currentCity.lon,
+          current: "pm10,pm2_5",
+          timezone: "Asia/Seoul",
+        },
+      });
+      air = response.data;
+    } catch (error) {
+      console.error("대기질 통신 실패 이유:", error.message);
+    }
+
+        showWeather(weather, air);
+    if (air === null) {
+      showStatus("대기질 정보를 불러오지 못했습니다.", true);
+    } else {
+      showStatus("", false);
     }
   }
 
-  function showWeather(weather) {
+  function showWeather(weather, air) {
     let cur = weather.current;
     let info = weatherInfo(cur.weather_code);
 
@@ -89,7 +139,35 @@ $(document).ready(function () {
     $("#current-humidity").text(cur.relative_humidity_2m + "%");
     $("#current-wind").text(cur.wind_speed_10m + " km/h");
 
+    showAir(air);
+
     $("#dashboard").show();
+  }
+
+  function showAir(air) {
+    let pm10 = null;
+    let pm25 = null;
+    if (air !== null) {
+      pm10 = air.current.pm10;
+      pm25 = air.current.pm2_5;
+    }
+
+    let grade10 = pmGrade(pm10, "pm10");
+    let grade25 = pmGrade(pm25, "pm25");
+
+    if (pm10 === null) {
+      $("#pm10-value").text("-");
+    } else {
+      $("#pm10-value").text(Math.round(pm10) + " ㎍/㎥");
+    }
+    if (pm25 === null) {
+      $("#pm25-value").text("-");
+    } else {
+      $("#pm25-value").text(Math.round(pm25) + " ㎍/㎥");
+    }
+
+    $("#pm10-grade").text(grade10.text).removeClass().addClass("badge " + grade10.cls);
+    $("#pm25-grade").text(grade25.text).removeClass().addClass("badge " + grade25.cls);
   }
 
   function showStatus(message, isError) {
